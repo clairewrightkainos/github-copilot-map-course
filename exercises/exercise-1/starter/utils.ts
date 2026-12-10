@@ -15,9 +15,12 @@
  * @example toTestCaseTitle("login_test_invalid_password") // => "Login Test Invalid Password"
  */
 export function toTestCaseTitle(rawName: string): string {
-  // TODO: implement
-  throw new Error("not implemented");
-}
+  //Should replace underscores with spaces and capitalise each word
+  return rawName
+    .split("_")
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+} 
 
 /**
  * Count how many times each tag appears across a set of test cases.
@@ -25,8 +28,12 @@ export function toTestCaseTitle(rawName: string): string {
  * @example tagFrequencies(["smoke", "regression", "smoke"]) // => { smoke: 2, regression: 1 }
  */
 export function tagFrequencies(tags: string[]): Record<string, number> {
-  // TODO: implement
-  throw new Error("not implemented");
+  // Should count how many times each tag appears across the given array of tags
+  const frequencies: Record<string, number> = {};
+  for (const tag of tags) {
+    frequencies[tag] = (frequencies[tag] || 0) + 1;
+  }
+  return frequencies;
 }
 
 /**
@@ -36,8 +43,14 @@ export function tagFrequencies(tags: string[]): Record<string, number> {
  * @example clamp(12, 0, 3) // => 3
  */
 export function clamp(value: number, low: number, high: number): number {
-  // TODO: implement
-  throw new Error("not implemented");
+  // Should constrain `value` to the inclusive range [`low`, `high`]
+  if (value < low) {
+    return low;
+  }
+  if (value > high) {
+    return high;
+  }
+  return value;
 }
 
 /**
@@ -46,13 +59,14 @@ export function clamp(value: number, low: number, high: number): number {
  * NOTE: This function contains a deliberate bug for the `/fix` exercise.
  * Select it in the editor and run `/fix` in Copilot Chat or Cmd+I and type `/fix`.
  */
+// Should calculate the average duration in milliseconds across the given test runs
 export function averageTestDurationMs(durationsMs: number[]): number {
-  let total = 0;
-  for (const n of durationsMs) {
-    total += n;
+  if (durationsMs.length === 0) {
+    return 0;
   }
-  // Bug: dividing by the wrong value
-  return total / (durationsMs.length - 1);
+
+  const total = durationsMs.reduce((sum, duration) => sum + duration, 0);
+  return total / durationsMs.length;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
