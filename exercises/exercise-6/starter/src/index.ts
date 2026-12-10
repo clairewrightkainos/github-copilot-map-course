@@ -15,11 +15,10 @@ export interface TestSuite {
 export function totalCiCost(suites: TestSuite[]): number {
   return suites.reduce((sum, s) => sum + s.ciCostInPence, 0);
 }
-
-// TODO: add a formatCurrency function
-// Once you've written .github/copilot-instructions.md, use Copilot to
-// implement `formatCurrency(pence: number): string` that returns a GBP
-// string like "£12.34". Notice how your instructions influence the result.
+//implement formatCurrency function using instructions in .github/copilot-instructions.md
+export function formatCurrency(pence: number): string {
+  return `£${(pence / 100).toFixed(2)}`;
+}
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const suites: TestSuite[] = [
