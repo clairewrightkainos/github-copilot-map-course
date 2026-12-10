@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Exercise 4 \u2014 TDD workflow starter (in-memory Test Case API)",
   "scripts": {
-    "test": "node --import tsx --test tests/api.test.ts",
+    "test": "node --import tsx --test --test-reporter=tap tests/api.test.ts",
     "summary": "node --import tsx scripts/run-summary.ts",
     "typecheck": "tsc --noEmit"
   },
