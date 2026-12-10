@@ -1,18 +1,53 @@
-// ---------------------------------------------------------------------------
-// Exercise 4 — Step 5: Script it
-//
-// Ask Copilot to complete this file. A good prompt to start with:
-//
-//   "Write a Node.js script using node:child_process that:
-//    1. runs `node --import tsx --test tests/api.test.ts` in this directory
-//    2. captures stdout and stderr
-//    3. parses the output to count total, passed, and failed tests
-//    4. prints a plain-English summary like:
-//       Tests: 6 total, 6 passed, 0 failed
-//       Status: ALL PASSED
-//    Include the names of any failing tests in the output."
-//
-// Then run: npm run summary
-// ---------------------------------------------------------------------------
+import { spawnSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-// TODO: ask Copilot to implement this script
+const scriptDirectory = dirname(fileURLToPath(import.meta.url));
+const projectDirectory = resolve(scriptDirectory, "..");
+
+const result = spawnSync(
+  "node",
+  ["--import", "tsx", "--test", "tests/api.test.ts"],
+  {
+    cwd: projectDirectory,
+    encoding: "utf8",
+  },
+);
+
+const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}`;
+const getSummaryValue = (label: "tests" | "pass" | "fail"): number => {
+  const match = output.match(
+    new RegExp(`^\\u2139 ${label} (\\d+)\\s*$`, "m"),
+  );
+  return match ? Number(match[1]) : 0;
+};
+
+const total = getSummaryValue("tests");
+const passed = getSummaryValue("pass");
+const failed = getSummaryValue("fail");
+
+const failureNames = new Set<string>();
+
+for (const line of output.split(/\r?\n/)) {
+  const failureMatch = line.match(/^\s*\u2716\s+(.+?)\s+\([^)]*\)\s*$/);
+  if (failureMatch) {
+    const name = failureMatch[1].trim();
+    if (name !== "failing tests") {
+      failureNames.add(name);
+    }
+  }
+}
+
+console.log(`Tests: ${total} total, ${passed} passed, ${failed} failed`);
+console.log(`Status: ${failed === 0 ? "ALL PASSED" : "FAILED"}`);
+
+if (failureNames.size > 0) {
+  console.log("Failures:");
+  for (const name of failureNames) {
+    console.log(`- ${name}`);
+  }
+}
+
+if (failed > 0 || result.status !== 0) {
+  process.exitCode = 1;
+}
